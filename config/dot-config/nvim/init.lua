@@ -80,9 +80,15 @@ local function feedkeys(keys)
   vim.api.nvim_feedkeys(vim.keycode(keys), 'n', true)
 end
 
----@param cmp function
-local function completeFunc(cmp)
+local function completeFunc()
   return function()
+    local o = vim.bo.omnifunc
+
+    -- for cases where omnifunc is not defined
+    if not o or string.len(o) == 0 then
+      return "<TAB>"
+    end
+
     local y = vim.api.nvim_win_get_cursor(0)[2]
     local line = vim.api.nvim_get_current_line()
 
@@ -100,7 +106,7 @@ local function completeFunc(cmp)
   end
 end
 
-vim.keymap.set("i", "<TAB>", completeFunc(vim.lsp.omnifunc), { expr = true })
+vim.keymap.set("i", "<TAB>", completeFunc(), { expr = true })
 vim.keymap.set("i", "<C-f>", function()
   vim.lsp.omnifunc(1, 1)
 end)
